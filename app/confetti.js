@@ -1,42 +1,71 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 
 // Carrega o react-confetti em um chunk separado, fora do bundle inicial,
 // para não atrasar a hidratação da página.
 const ReactConfetti = dynamic(() => import("react-confetti"), { ssr: false });
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(callback) {
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+  mediaQuery.addEventListener("change", callback);
+  return () => mediaQuery.removeEventListener("change", callback);
+}
+
+function getPrefersReducedMotion() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function subscribeToResize(callback) {
+  window.addEventListener("resize", callback, { passive: true });
+  return () => window.removeEventListener("resize", callback);
+}
+
+function getWindowWidth() {
+  return window.innerWidth;
+}
+
+function getWindowHeight() {
+  return window.innerHeight;
+}
+
+// No servidor não há janela: não renderiza o confete até a hidratação.
+function getServerSnapshot() {
+  return null;
+}
+
 export default function Confetti() {
-  const [size, setSize] = useState(null);
   const [done, setDone] = useState(false);
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    getPrefersReducedMotion,
+    getServerSnapshot,
+  );
 
-  useEffect(() => {
-    if (done) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setDone(true);
-      return;
-    }
+  if (done || prefersReducedMotion !== false) return null;
 
-    function updateSize() {
-      setSize({ width: window.innerWidth, height: window.innerHeight });
-    }
+  return <ConfettiCanvas onComplete={() => setDone(true)} />;
+}
 
-    updateSize();
-    window.addEventListener("resize", updateSize, { passive: true });
-    return () => window.removeEventListener("resize", updateSize);
-  }, [done]);
+// Componente separado para que o listener de resize só exista enquanto a
+// animação estiver na tela: ao terminar, ele é desmontado e o listener sai.
+function ConfettiCanvas({ onComplete }) {
+  const width = useSyncExternalStore(subscribeToResize, getWindowWidth, getServerSnapshot);
+  const height = useSyncExternalStore(subscribeToResize, getWindowHeight, getServerSnapshot);
 
-  if (!size || done) return null;
+  if (width === null || height === null) return null;
 
   return (
     <ReactConfetti
-      width={size.width}
-      height={size.height}
+      width={width}
+      height={height}
       numberOfPieces={400}
       recycle={false}
       style={{ position: "fixed", pointerEvents: "none" }}
-      onConfettiComplete={() => setDone(true)}
+      onConfettiComplete={onComplete}
     />
   );
 }
