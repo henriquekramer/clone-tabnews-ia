@@ -1,2 +1,6 @@
 # Gerado pelo npm
 package-lock.json
+# Arquivos gerenciados pelo Spec Kit: mantidos como a CLI gerou para que os
+# hashes dos manifestos batam nos upgrades (`specify`)
+.specify/
+.claude/skills/speckit-*/
