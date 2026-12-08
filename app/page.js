@@ -2,11 +2,17 @@ import Confetti from "./confetti";
 
 const TABNEWS_URL = "https://www.tabnews.com.br";
 
+// O total de conteúdos não precisa ser exato a cada segundo: revalidar
+// periodicamente permite servir a página pré-renderizada (ISR) em vez de
+// esperar a API do TabNews a cada requisição.
+const STATS_REVALIDATE_SECONDS = 60;
+const STATS_TIMEOUT_MS = 5000;
 
 async function getTotalContents() {
   try {
     const response = await fetch(`${TABNEWS_URL}/api/v1/contents?strategy=new&page=1&per_page=1`, {
-      cache: "no-store",
+      next: { revalidate: STATS_REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(STATS_TIMEOUT_MS),
     });
 
     if (!response.ok) return null;
