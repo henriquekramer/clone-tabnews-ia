@@ -1,41 +1,47 @@
-const cards = [
-  ["Simples", "Estrutura limpa em React e CSS, fácil de entender e evoluir."],
-  ["Responsiva", "Layout que se adapta a telas de celular, tablet e desktop."],
-  ["Pronta para crescer", "Base ideal para adicionar novas páginas, estilos e scripts."],
-];
+const TABNEWS_URL = "https://www.tabnews.com.br";
 
-export default function Home() {
+
+async function getTotalContents() {
+  try {
+    const response = await fetch(`${TABNEWS_URL}/api/v1/contents?strategy=new&page=1&per_page=1`, {
+      cache: "no-store",
+    });
+
+    if (!response.ok) return null;
+
+    const total = Number(response.headers.get("x-pagination-total-rows"));
+    return Number.isFinite(total) ? total : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function Home() {
+  const totalContents = await getTotalContents();
+
   return (
-    <>
-      <header>
-        <strong>Meu Projeto</strong>
-        <nav>
-          <a href="#inicio">Início</a>
-          <a href="#sobre">Sobre</a>
-          <a href="#contato">Contato</a>
-        </nav>
-      </header>
+    <main className="construction">
+      <span className="badge">🚧 Em Construção</span>
 
-      <main>
-        <section className="hero" id="inicio">
-          <h1>Bem-vindo ao Meu Projeto</h1>
-          <p>Uma página inicial simples para começarmos a construir algo incrível.</p>
-          <a className="button" href="#sobre">Saiba mais</a>
-        </section>
+      <h1>
+        Estamos neste exato momento reconstruindo o TabNews, um lugar na internet para quem
+        trabalha com tecnologia e precisa consumir conteúdos com valor concreto
+      </h1>
 
-        <section id="sobre" className="cards">
-          {cards.map(([title, text]) => (
-            <article className="card" key={title}>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </article>
-          ))}
-        </section>
-      </main>
+      <p className="stats">
+        {totalContents === null ? (
+          "Não foi possível carregar o total de conteúdos publicados no momento."
+        ) : (
+          <>
+            <strong>{totalContents.toLocaleString("pt-BR")}</strong> conteúdos publicados no
+            TabNews
+          </>
+        )}
+      </p>
 
-      <footer id="contato">
-        <p>&copy; 2026 Meu Projeto. Todos os direitos reservados.</p>
-      </footer>
-    </>
+      <a className="button" href={TABNEWS_URL}>
+        Acessar o TabNews oficial
+      </a>
+    </main>
   );
 }
