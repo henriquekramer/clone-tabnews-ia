@@ -19,6 +19,13 @@ Clone do [TabNews](https://tabnews.com.br) feito para o curso [curso.dev](https:
 - `npm run lint`: verifica o código com ESLint
 - `npm run format`: formata os arquivos com Prettier
 
+## Subagents
+
+Definidos em `.claude/agents/`:
+
+- `test-runner`: roda `npm test` e devolve só o resumo das falhas. Use antes de commitar ou abrir PR.
+- `code-reviewer`: revisa as mudanças da branch (somente leitura) e devolve achados com arquivo e linha. Passe a base e o objetivo da mudança, não a sua opinião sobre o código.
+
 ## Convenções
 
 - Idioma do conteúdo e da comunicação: português (pt-BR).
