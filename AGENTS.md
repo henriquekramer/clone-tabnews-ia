@@ -21,3 +21,4 @@ Clone do [TabNews](https://tabnews.com.br) feito para o curso [curso.dev](https:
 ## Convenções
 
 - Idioma do conteúdo e da comunicação: português (pt-BR).
+- Hook de pre-commit (Husky + lint-staged): roda `eslint --fix` e `prettier --write` nos arquivos em stage. Erros de lint, warnings do ESLint ou arquivos que o Prettier não consegue parsear bloqueiam o commit. Configuração em `.husky/pre-commit` e `.lintstagedrc.json`.
