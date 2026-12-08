@@ -1,3 +1,5 @@
+import Confetti from "./confetti";
+
 const TABNEWS_URL = "https://www.tabnews.com.br";
 
 
@@ -21,6 +23,8 @@ export default async function Home() {
 
   return (
     <main className="construction">
+      <Confetti />
+
       <span className="badge">🚧 Em Construção</span>
 
       <h1>
