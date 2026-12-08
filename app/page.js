@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+
 import Confetti from "./confetti";
 
 const TABNEWS_URL = "https://www.tabnews.com.br";
@@ -25,6 +27,9 @@ async function getTotalContents() {
 }
 
 export default async function Home() {
+  // Quebra proposital para verificar que o CI barra o PR. NÃO FAZER MERGE.
+  notFound();
+
   const totalContents = await getTotalContents();
 
   return (
