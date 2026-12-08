@@ -15,6 +15,7 @@ Clone do [TabNews](https://tabnews.com.br) feito para o curso [curso.dev](https:
 - `npm run dev`: servidor de desenvolvimento
 - `npm run build`: build de produção
 - `npm start`: serve o build de produção
+- `npm test`: faz o build de produção, sobe o servidor numa porta livre, roda os testes do Vitest (`tests/`) e desliga o servidor no fim
 - `npm run lint`: verifica o código com ESLint
 - `npm run format`: formata os arquivos com Prettier
 
